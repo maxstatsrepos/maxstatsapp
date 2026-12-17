@@ -9,6 +9,7 @@ export async function GET() {
     const resumen = await getResumen(user.id);
     return Response.json({ user, resumen });
   } catch (e) {
-    return Response.json({ user: null, error: (e as Error).message }, { status: 500 });
+    console.error("GET /api/me failed", e);
+    return Response.json({ user: null, error: "Error interno" }, { status: 500 });
   }
 }
