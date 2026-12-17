@@ -12,11 +12,6 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-/**
- * Logo de equipo / competición.
- * - Fondo claro fijo (como antes) para no depender de CORS del CDN.
- * - Fallback a iniciales si la imagen falla.
- */
 export default function Crest({
   src,
   name,
@@ -34,12 +29,12 @@ export default function Crest({
     setFailed(false);
   }, [src]);
 
-  const pad = Math.max(3, Math.round(size * 0.12));
-  const radius = Math.round(size * 0.3);
+  const pad = Math.max(2, Math.round(size * 0.1));
+  const radius = Math.round(size * 0.28);
 
   return (
     <span
-      className={`inline-grid shrink-0 place-items-center overflow-hidden rounded-2xl bg-slate-100/95 shadow-[0_6px_20px_-8px_rgba(34,211,238,0.35)] ${className}`}
+      className={`inline-grid shrink-0 place-items-center overflow-hidden bg-ink-800/80 ring-1 ring-line ${className}`}
       style={{ width: size, height: size, padding: pad, borderRadius: radius }}
     >
       {src && !failed ? (
@@ -52,11 +47,11 @@ export default function Crest({
           loading="lazy"
           decoding="async"
           onError={() => setFailed(true)}
-          className="h-full w-full object-contain"
+          className="h-full w-full object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]"
         />
       ) : (
         <span
-          className="font-bold text-slate-700"
+          className="font-bold text-fog/90"
           style={{ fontSize: Math.max(10, size * 0.34) }}
         >
           {initials(name) || "?"}
