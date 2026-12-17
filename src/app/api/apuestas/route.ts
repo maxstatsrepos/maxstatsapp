@@ -126,7 +126,6 @@ export async function POST(req: Request) {
       .from(usuarios)
       .where(eq(usuarios.userId, uid))
       .limit(1);
-    }
 
     const b = await req.json().catch(() => ({}));
     const matchId = Number(b.matchId);
@@ -176,7 +175,7 @@ export async function POST(req: Request) {
       .insert(predicciones)
       .values({
         userId: uid,
-        username: u[0].username ?? null,
+        username: u[0]?.username ?? null,
         matchId,
         liga,
         ligaNombre: a.info.ligaNombre,
