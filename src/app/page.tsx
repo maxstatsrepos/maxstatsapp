@@ -31,17 +31,11 @@ export default function Home() {
   const { user, resumen, loading } = useAuth();
   const { canInstall, install, installed, isIOS } = useInstall();
   const [hideInstall, setHideInstall] = useState(true);
-  const [logos, setLogos] = useState<Record<string, string | null>>({});
 
   useEffect(() => {
     const until = Number(localStorage.getItem(DISMISS_KEY) || 0);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setHideInstall(Date.now() < until);
-
-    fetch("/api/logos/competiciones")
-      .then((r) => r.json())
-      .then((j) => setLogos(j.logos ?? {}))
-      .catch(() => setLogos({}));
   }, []);
 
   const tot = resumen.aciertos + resumen.fallos;
@@ -161,11 +155,7 @@ export default function Home() {
               className="card card-hover animate-fade-up flex w-[104px] shrink-0 flex-col items-center gap-2.5 px-2 py-4"
               style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
             >
-              <Crest
-                src={logos[c.code] ?? emblemaUrl(c.code)}
-                name={c.nombre}
-                size={48}
-              />
+              <Crest src={emblemaUrl(c.code)} name={c.nombre} size={48} />
               <span className="line-clamp-2 text-center text-[11px] font-semibold leading-tight">
                 {c.nombre}
               </span>
