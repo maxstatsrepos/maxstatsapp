@@ -1,6 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { predicciones } from "@/db/schema";
+import { predicciones, usuarios } from "@/db/schema";
 import { AnalisisError, getAnalisis } from "@/lib/analysis";
 import { getCompeticion, limpiarNombre } from "@/lib/competitions";
 import { getMatchesByIds } from "@/lib/football";
@@ -31,7 +31,6 @@ export async function GET() {
       .orderBy(desc(predicciones.id))
       .limit(60);
 
-    // Estado en vivo de las pendientes (una sola llamada a la API) + verificación automática
     const pend = rows.filter((r) => r.estado === "pendiente" && r.matchId);
     const ids = [...new Set(pend.map((r) => r.matchId as number))].slice(0, 30);
     const matches = await getMatchesByIds(ids);
@@ -79,8 +78,6 @@ export async function GET() {
                   ),
                 );
             } catch (e) {
-              // Si el update falla, no rompemos la respuesta: el estado se
-              // recalculará en el siguiente poll.
               console.error("verificar update failed", e);
             }
           }
@@ -123,6 +120,19 @@ export async function POST(req: Request) {
 
   try {
     await ready();
+
+    const u = await db
+      .select()
+      .from(usuarios)
+      .where(eq(usuarios.userId, uid))
+      .limit(1);
+    if (!u[0] || !u[0].passwordHash) {
+      return Response.json(
+        { error: "Crea tu contraseña para poder registrar apuestas" },
+        { status: 403 },
+      );
+    }
+
     const b = await req.json().catch(() => ({}));
     const matchId = Number(b.matchId);
     const liga = String(b.liga ?? "");
@@ -167,18 +177,11 @@ export async function POST(req: Request) {
     const p = probDeSeleccion(mercado, seleccion, a.prob);
     const cuota = probACuota(p);
 
-    // username del usuario: primero en usuarios, si no en predicciones previas
-    const me = await db
-      .select({ u: predicciones.username })
-      .from(predicciones)
-      .where(eq(predicciones.userId, uid))
-      .limit(1);
-
     const ins = await db
       .insert(predicciones)
       .values({
         userId: uid,
-        username: me[0]?.u ?? null,
+        username: u[0].username ?? null,
         matchId,
         liga,
         ligaNombre: a.info.ligaNombre,
@@ -206,7 +209,6 @@ export async function POST(req: Request) {
 
     return Response.json({ ok: true, id: ins[0].id, cuota, prob: p });
   } catch (e) {
-    // Violación de índice único parcial → duplicado
     const code = (e as { code?: string }).code;
     if (code === "23505") {
       return Response.json(
