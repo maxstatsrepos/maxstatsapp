@@ -1,6 +1,5 @@
 import { apiSportsFootball } from "./apisports";
 
-// Código football-data → id de liga API-Sports
 const LEAGUE_CODE_TO_ID: Record<string, number> = {
   PD: 140,
   PL: 39,
@@ -43,7 +42,6 @@ interface FixtureRow {
   league: { id: number; name: string; season: number };
 }
 
-/** Logo de una competición por código football-data (PD, PL, ...). */
 export async function getLeagueLogo(code: string): Promise<string | null> {
   const id = leagueIdFromCode(code);
   if (!id) return null;
@@ -55,7 +53,6 @@ export async function getLeagueLogo(code: string): Promise<string | null> {
   }
 }
 
-/** Mapa nombre-normalizado → logo de todos los equipos de una liga. */
 export async function getTeamLogosByLeague(
   code: string,
   season: number,
@@ -79,7 +76,6 @@ export async function getTeamLogosByLeague(
   }
 }
 
-/** Busca logo por nombre dentro de un mapa de liga (match exacto o parcial). */
 export function findTeamLogo(
   map: Record<string, string>,
   teamName: string,
@@ -92,13 +88,9 @@ export function findTeamLogo(
   return null;
 }
 
-/**
- * Datos actualizados (nombre + logo) de un partido concreto desde API-Sports.
- * Se usa para corregir crests/nombres que football-data devuelve viejos.
- */
-export async function getFixtureTeams(
+export async function getFixtureLogos(
   matchId: number,
-): Promise<{ home: FixtureTeam; away: FixtureTeam } | null> {
+): Promise<{ home: string | null; away: string | null } | null> {
   try {
     const data = await apiSportsFootball<FixtureRow[]>(
       "fixtures",
@@ -107,7 +99,10 @@ export async function getFixtureTeams(
     );
     const f = data[0];
     if (!f?.teams?.home || !f?.teams?.away) return null;
-    return { home: f.teams.home, away: f.teams.away };
+    return {
+      home: f.teams.home.logo ?? null,
+      away: f.teams.away.logo ?? null,
+    };
   } catch {
     return null;
   }
