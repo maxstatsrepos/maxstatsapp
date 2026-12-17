@@ -35,10 +35,10 @@ function CopyBtn({ text, onCopied }: { text: string; onCopied?: () => void }) {
           onCopied?.();
           setTimeout(() => setOk(false), 1600);
         } catch {
-          /* clipboard no disponible (HTTP) */
+          /* clipboard no disponible */
         }
       }}
-      className="rounded-xl bg-ink-700 p-2 text-cyan-300"
+      className="rounded-xl bg-ink-700 p-2 text-coral"
       aria-label="Copiar"
     >
       {ok ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />}
@@ -88,7 +88,10 @@ export default function Perfil() {
 
   const tot = resumen.aciertos + resumen.fallos;
   const idStr = user ? String(user.id) : "";
-  const idMask = idStr.length > 4 ? `${idStr.slice(0, 3)}${"•".repeat(idStr.length - 3)}` : idStr;
+  const idMask =
+    idStr.length > 4
+      ? `${idStr.slice(0, 3)}${"•".repeat(idStr.length - 3)}`
+      : idStr;
 
   return (
     <div className="space-y-5">
@@ -97,8 +100,8 @@ export default function Perfil() {
       {user ? (
         <section className="card animate-fade-up p-5">
           <div className="flex items-center gap-4">
-            <span className="animate-float grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-cyan-300/20 to-indigo-400/20 text-xl font-bold text-cyan-300 ring-1 ring-cyan-300/20">
-              {(user.username || "U")[0].toUpperCase()}
+            <span className="animate-float grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-coral/25 to-coral-soft/15 text-xl font-bold text-coral ring-1 ring-coral/25">
+              {Array.from(user.username || "U")[0].toUpperCase()}
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-lg font-bold">
@@ -122,7 +125,11 @@ export default function Perfil() {
                 className="rounded-xl bg-ink-700 p-2 text-mute"
                 aria-label={showId ? "Ocultar ID" : "Mostrar ID"}
               >
-                {showId ? <EyeOff size={15} aria-hidden /> : <Eye size={15} aria-hidden />}
+                {showId ? (
+                  <EyeOff size={15} aria-hidden />
+                ) : (
+                  <Eye size={15} aria-hidden />
+                )}
               </button>
               <CopyBtn
                 text={idStr}
@@ -146,11 +153,10 @@ export default function Perfil() {
         </section>
       )}
 
-      {/* Instalar */}
       {!installed && (canInstall || isIOS) && (
         <section className="card animate-fade-up p-5" style={{ animationDelay: "60ms" }}>
           <div className="flex items-center gap-3">
-            <Smartphone size={22} strokeWidth={1.6} className="text-cyan-300" aria-hidden />
+            <Smartphone size={22} strokeWidth={1.6} className="text-coral" aria-hidden />
             <div className="flex-1">
               <p className="text-sm font-semibold">Instalar la app</p>
               <p className="text-xs text-mute">
@@ -168,17 +174,16 @@ export default function Perfil() {
         </section>
       )}
 
-      {/* Donar */}
       <section
-        className="animate-fade-up rounded-3xl border border-indigo-300/20 bg-gradient-to-br from-indigo-500/10 to-cyan-400/10 p-5"
+        className="animate-fade-up rounded-3xl border border-coral/20 bg-gradient-to-br from-coral/10 to-coral-soft/5 p-5"
         style={{ animationDelay: "100ms" }}
       >
-        <p className="label flex items-center gap-1.5 text-indigo-300">
+        <p className="label flex items-center gap-1.5 text-coral">
           <Heart size={13} aria-hidden /> Apoya a MaxStats
         </p>
         <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
           Max es <b>100% gratis</b>. Si te sirve, puedes donar desde{" "}
-          <b className="text-cyan-300 tnum">
+          <b className="text-coral tnum">
             {Number.isFinite(donar?.sugerida) ? donar?.sugerida : 100} CUP
           </b>
           . Nunca es obligatorio.
@@ -220,12 +225,12 @@ export default function Perfil() {
         style={{ animationDelay: "140ms" }}
       >
         <button onClick={compartir} className="flex w-full items-center gap-3 px-5 py-4 text-left">
-          <Share2 size={18} strokeWidth={1.7} className="text-cyan-300" aria-hidden />
+          <Share2 size={18} strokeWidth={1.7} className="text-coral" aria-hidden />
           <span className="flex-1 text-sm font-semibold">Compartir MaxStats</span>
           <ChevronRight size={16} className="text-mute" aria-hidden />
         </button>
         <Link href="/terminos" className="flex items-center gap-3 px-5 py-4">
-          <FileText size={18} strokeWidth={1.7} className="text-cyan-300" aria-hidden />
+          <FileText size={18} strokeWidth={1.7} className="text-coral" aria-hidden />
           <span className="flex-1 text-sm font-semibold">Términos y condiciones</span>
           <ChevronRight size={16} className="text-mute" aria-hidden />
         </Link>
