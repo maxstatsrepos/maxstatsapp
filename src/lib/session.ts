@@ -2,22 +2,24 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { cookies, headers } from "next/headers";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { predicciones, usuarios } from "@/db/schema";
+import { usuarios } from "@/db/schema";
 import { ready } from "./ready";
 
 const COOKIE = "ms_session";
 
-// En producción, SESSION_SECRET es obligatorio. Nunca uses el default.
 const SECRET = (() => {
   const s = process.env.SESSION_SECRET || process.env.TELEGRAM_TOKEN;
   if (s) return s;
   if (process.env.NODE_ENV === "production") {
-    throw new Error("SESSION_SECRET (o TELEGRAM_TOKEN) es obligatorio en producción");
+    throw new Error(
+      "SESSION_SECRET (o TELEGRAM_TOKEN) es obligatorio en producción",
+    );
   }
   return "maxstats-dev-secret-change-me";
 })();
 
-const mac = (v: string) => createHmac("sha256", SECRET).update(v).digest("base64url");
+const mac = (v: string) =>
+  createHmac("sha256", SECRET).update(v).digest("base64url");
 
 export async function setSession(userId: number) {
   const h = await headers();
@@ -51,7 +53,13 @@ export async function getSessionId(): Promise<number | null> {
   return Number.isSafeInteger(n) ? n : null;
 }
 
-export async function getUser() {
+export interface SessionUser {
+  id: number;
+  username: string | null;
+  hasPassword: boolean;
+}
+
+export async function getUser(): Promise<SessionUser | null> {
   const id = await getSessionId();
   if (id == null) return null;
   await ready();
@@ -60,17 +68,12 @@ export async function getUser() {
     .from(usuarios)
     .where(eq(usuarios.userId, id))
     .limit(1);
-  let username = u[0]?.username ?? null;
-  if (!u[0]) {
-    const p = await db
-      .select({ username: predicciones.username })
-      .from(predicciones)
-      .where(eq(predicciones.userId, id))
-      .limit(1);
-    if (!p[0]) return null;
-    username = p[0].username;
-  }
-  return { id, username };
+  if (!u[0]) return null;
+  return {
+    id,
+    username: u[0].username ?? null,
+    hasPassword: !!u[0].passwordHash,
+  };
 }
 
 export async function getResumen(userId: number) {
