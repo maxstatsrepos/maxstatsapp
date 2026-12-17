@@ -1,6 +1,6 @@
 import { AnalisisError, getAnalisis } from "@/lib/analysis";
 import { getCompeticion } from "@/lib/competitions";
-import { getSessionId } from "@/lib/session";
+import { getFixtureTeams, getTeamLogosByLeague, findTeamLogo } from "@/lib/logos";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -9,23 +9,50 @@ export async function GET(
   req: Request,
   ctx: { params: Promise<{ id: string }> },
 ) {
-  // Opcional: exigir sesión para gastar cuota de IA. Si quieres análisis público,
-  // borra estas 3 líneas.
-  const uid = await getSessionId();
-  if (uid == null) {
-    return Response.json({ error: "No autenticado" }, { status: 401 });
-  }
-
   const { id } = await ctx.params;
   const liga = new URL(req.url).searchParams.get("liga") ?? "";
   const mid = Number(id);
-  if (!Number.isInteger(mid) || !getCompeticion(liga)) {
+  const comp = getCompeticion(liga);
+  if (!Number.isInteger(mid) || !comp) {
     return Response.json({ error: "Parámetros inválidos" }, { status: 400 });
   }
+
   try {
-    return Response.json(await getAnalisis(mid, liga), {
-      headers: { "Cache-Control": "private, max-age=30" },
-    });
+    const a = await getAnalisis(mid, liga);
+
+    // Crests actualizados desde API-Sports (sin romper si falla)
+    let homeCrest = a.info.homeCrest;
+    let awayCrest = a.info.awayCrest;
+    let home = a.info.home;
+    let away = a.info.away;
+
+    const fx = await getFixtureTeams(mid);
+    if (fx) {
+      home = fx.home.name || home;
+      away = fx.away.name || away;
+      homeCrest = fx.home.logo || homeCrest;
+      awayCrest = fx.away.logo || awayCrest;
+    } else {
+      // Fallback: buscar por nombre en la liga
+      const season = new Date().getFullYear();
+      const map = await getTeamLogosByLeague(comp.code, season);
+      homeCrest = findTeamLogo(map, home) || homeCrest;
+      awayCrest = findTeamLogo(map, away) || awayCrest;
+    }
+
+    return Response.json(
+      {
+        ...a,
+        info: {
+          ...a.info,
+          home,
+          away,
+          homeCrest,
+          awayCrest,
+        },
+      },
+      { headers: { "Cache-Control": "private, max-age=60" } },
+    );
   } catch (e) {
     if (e instanceof AnalisisError) {
       return Response.json({ error: e.message }, { status: e.status });
