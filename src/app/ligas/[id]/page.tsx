@@ -28,7 +28,7 @@ export default function LigaDetalle() {
     setError(null);
     setData(null);
     try {
-      const r = await fetch(`/api/ligas/${id}`);
+      const r = await fetch(`/api/ligas/${id}`, { cache: "no-store" });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "No se pudo cargar");
       setData(j);
@@ -117,7 +117,7 @@ export default function LigaDetalle() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-base font-bold text-cyan-300 tnum">
+                    <p className="text-base font-bold text-coral tnum">
                       {hora(p.utcDate)}
                     </p>
                     <p className="text-[10px] uppercase tracking-widest text-mute">
