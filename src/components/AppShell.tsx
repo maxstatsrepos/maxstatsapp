@@ -125,4 +125,38 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
       {!bare && (
         <nav className="safe-b fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-xl px-4 pb-3">
-          <div className="relative grid grid-cols-4 rounded-3xl border border-line bg-ink-900/90 p-1.5 shadow-[0
+          <div className="relative grid grid-cols-4 rounded-3xl border border-line bg-ink-900/90 p-1.5 shadow-[0_20px_60px_-10px_rgba(0,0,0,0.9)] backdrop-blur-xl">
+            {idx >= 0 && (
+              <span
+                aria-hidden
+                className="absolute inset-y-1.5 left-1.5 w-[calc((100%-0.75rem)/4)] rounded-2xl bg-coral/10 ring-1 ring-coral/25 transition-transform duration-300 ease-out"
+                style={{ transform: `translateX(${idx * 100}%)` }}
+              />
+            )}
+            {TABS.map((t, i) => {
+              const Icon = t.icon;
+              const active = i === idx;
+              return (
+                <Link
+                  key={t.href}
+                  href={t.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`relative z-10 flex flex-col items-center gap-1 py-2.5 text-[11px] transition-colors ${
+                    active ? "font-bold text-coral" : "font-semibold text-mute"
+                  }`}
+                >
+                  <Icon
+                    size={21}
+                    strokeWidth={active ? 2.2 : 1.7}
+                    className={active ? "scale-110 transition-transform" : "transition-transform"}
+                  />
+                  {t.label}
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      )}
+    </div>
+  );
+}
