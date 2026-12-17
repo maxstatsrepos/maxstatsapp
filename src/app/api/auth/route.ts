@@ -191,7 +191,10 @@ export async function POST(req: Request) {
       });
     }
 
-    return Response.json({ error: "Solicitud inválida" }, { status: 400 });
+    return Response.json(
+      { error: "Modo de autenticación inválido" },
+      { status: 400 },
+    );
   } catch (e) {
     const code = (e as { code?: string }).code;
     if (code === "23505") {
