@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { predicciones, usuarios } from "@/db/schema";
-import { hashPassword, verifyPassword } from "@/lib/password";
+import { hashPassword, verifyPassword } from "@/lib/passwords";
 import { ready } from "@/lib/ready";
 import { clearSession, setSession } from "@/lib/session";
 
