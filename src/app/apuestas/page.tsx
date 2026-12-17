@@ -7,6 +7,7 @@ import Crest from "@/components/Crest";
 import { ErrorBox, Ring } from "@/components/ui";
 import { useAuth } from "@/components/Providers";
 import { emblemaUrl, getCompeticion } from "@/lib/competitions";
+import { fechaLocal } from "@/lib/time";
 
 interface Item {
   id: number;
@@ -22,34 +23,49 @@ interface Item {
   prob: number | null;
   estado: "pendiente" | "acierto" | "fallo";
   resultado: string | null;
-  live: { status: string; fh: number | null; fa: number | null; utcDate: string } | null;
+  live: {
+    status: string;
+    fh: number | null;
+    fa: number | null;
+    utcDate: string;
+  } | null;
 }
 
 function Estado({ it }: { it: Item }) {
   if (it.estado === "acierto")
     return (
-      <span className="flex items-center gap-1.5 text-xs font-bold text-cyan-300">
-        <CircleCheck size={15} /> Acertaste {it.resultado && `· ${it.resultado}`}
+      <span className="flex items-center gap-1.5 text-xs font-bold text-coral">
+        <span className="grid h-6 w-6 place-items-center rounded-full bg-coral/10">
+          <CircleCheck size={14} aria-hidden />
+        </span>
+        Acertaste {it.resultado && `· ${it.resultado}`}
       </span>
     );
   if (it.estado === "fallo")
     return (
       <span className="flex items-center gap-1.5 text-xs font-bold text-slate-400">
-        <CircleX size={15} /> Fallaste {it.resultado && `· ${it.resultado}`}
+        <span className="grid h-6 w-6 place-items-center rounded-full bg-slate-400/10">
+          <CircleX size={14} aria-hidden />
+        </span>
+        Fallaste {it.resultado && `· ${it.resultado}`}
       </span>
     );
   const l = it.live;
   const sc = l && l.fh != null ? `${l.fh}-${l.fa}` : "";
   if (l?.status === "IN_PLAY")
     return (
-      <span className="flex items-center gap-2 text-xs font-bold text-cyan-300">
-        <span className="live-dot h-2 w-2 rounded-full bg-cyan-300" /> En vivo {sc}
+      <span className="flex items-center gap-2 text-xs font-bold text-coral">
+        <span className="live-dot h-2 w-2 rounded-full bg-coral" />
+        En vivo <span className="tnum">{sc}</span>
       </span>
     );
   if (l?.status === "PAUSED")
     return (
       <span className="flex items-center gap-1.5 text-xs font-bold text-indigo-300">
-        <Radio size={14} /> Descanso {sc}
+        <span className="grid h-6 w-6 place-items-center rounded-full bg-indigo-300/10">
+          <Radio size={14} aria-hidden />
+        </span>
+        Descanso <span className="tnum">{sc}</span>
       </span>
     );
   const txt: Record<string, string> = {
@@ -61,15 +77,16 @@ function Estado({ it }: { it: Item }) {
   if (l && txt[l.status])
     return (
       <span className="flex items-center gap-1.5 text-xs font-bold text-amber-300">
-        <Clock size={14} /> {txt[l.status]}
+        <span className="grid h-6 w-6 place-items-center rounded-full bg-amber-300/10">
+          <Clock size={14} aria-hidden />
+        </span>
+        {txt[l.status]}
       </span>
     );
   return (
     <span className="flex items-center gap-1.5 text-xs font-semibold text-mute">
-      <Clock size={14} />
-      {l
-        ? `Empieza ${new Date(l.utcDate).toLocaleString("es", { weekday: "short", hour: "2-digit", minute: "2-digit" })}`
-        : `Pendiente · ${it.fecha}`}
+      <Clock size={14} aria-hidden />
+      {l ? `Empieza ${fechaLocal(l.utcDate)}` : `Pendiente · ${it.fecha}`}
     </span>
   );
 }
@@ -79,7 +96,9 @@ export default function Apuestas() {
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [filtro, setFiltro] = useState<"todas" | "pendiente" | "acierto" | "fallo">("todas");
+  const [filtro, setFiltro] = useState<
+    "todas" | "pendiente" | "acierto" | "fallo"
+  >("todas");
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const load = useCallback(
@@ -116,7 +135,7 @@ export default function Apuestas() {
   if (!user)
     return (
       <div className="card animate-pop mt-6 flex flex-col items-center gap-4 p-8 text-center">
-        <Ticket size={34} strokeWidth={1.4} className="text-cyan-300" />
+        <Ticket size={34} strokeWidth={1.4} className="text-coral" aria-hidden />
         <div>
           <p className="text-lg font-bold">Tus apuestas, en un solo lugar</p>
           <p className="mt-1.5 text-sm text-mute">
@@ -125,6 +144,22 @@ export default function Apuestas() {
         </div>
         <Link href="/entrar?next=/apuestas" className="btn btn-primary w-full">
           Entrar
+        </Link>
+      </div>
+    );
+
+  if (user.hasPassword === false)
+    return (
+      <div className="card animate-pop mt-6 flex flex-col items-center gap-4 p-8 text-center">
+        <Ticket size={34} strokeWidth={1.4} className="text-coral" aria-hidden />
+        <div>
+          <p className="text-lg font-bold">Crea tu contraseña</p>
+          <p className="mt-1.5 text-sm text-mute">
+            Para usar la app necesitas crear una contraseña. Es rápido y solo lo haces una vez.
+          </p>
+        </div>
+        <Link href="/entrar?tab=bot" className="btn btn-primary w-full">
+          Crear contraseña
         </Link>
       </div>
     );
@@ -143,25 +178,29 @@ export default function Apuestas() {
         <button
           onClick={() => load()}
           aria-label="Actualizar"
-          className="rounded-full border border-line bg-ink-800/70 p-2.5 text-cyan-300"
+          className="rounded-full border border-line bg-ink-800/70 p-2.5 text-coral"
         >
-          <RefreshCw size={16} className={busy ? "animate-spin" : ""} />
+          <RefreshCw size={16} className={busy ? "animate-spin" : ""} aria-hidden />
         </button>
       </div>
 
       <section className="card animate-fade-up flex items-center gap-5 p-5">
-        <Ring value={pct} size={84}>
-          <span className="text-lg font-bold">{a + f ? `${pct.toFixed(0)}%` : "—"}</span>
+        <Ring value={pct} size={84} colorByValue>
+          <span className="text-lg font-bold tnum">
+            {a + f ? `${pct.toFixed(0)}%` : "—"}
+          </span>
         </Ring>
         <div className="grid flex-1 grid-cols-3 text-center">
           {[
-            ["Aciertos", a, "text-cyan-300"],
+            ["Aciertos", a, "text-coral"],
             ["Fallos", f, "text-slate-400"],
             ["Pendientes", p, "text-indigo-300"],
           ].map(([l, v, c]) => (
             <div key={l as string}>
-              <p className={`text-2xl font-bold ${c}`}>{v}</p>
-              <p className="mt-0.5 text-[10px] uppercase tracking-wider text-mute">{l}</p>
+              <p className={`text-2xl font-bold tnum ${c}`}>{v}</p>
+              <p className="mt-0.5 text-[10px] uppercase tracking-wider text-mute">
+                {l}
+              </p>
             </div>
           ))}
         </div>
@@ -179,9 +218,10 @@ export default function Apuestas() {
           <button
             key={k}
             onClick={() => setFiltro(k)}
+            aria-pressed={filtro === k}
             className={`shrink-0 rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors ${
               filtro === k
-                ? "border-cyan-300/40 bg-cyan-300/10 text-cyan-300"
+                ? "border-coral/40 bg-coral/10 text-coral"
                 : "border-line text-mute"
             }`}
           >
@@ -191,13 +231,27 @@ export default function Apuestas() {
       </div>
 
       {error && <ErrorBox message={error} onRetry={() => load()} />}
-      {!items && !error && [0, 1, 2].map((i) => <div key={i} className="skeleton h-28" />)}
+      {!items &&
+        !error &&
+        [0, 1, 2].map((i) => (
+          <div key={i} className="card space-y-3 p-4">
+            <div className="flex items-center gap-3">
+              <div className="skeleton skeleton-circle h-[34px] w-[34px]" />
+              <div className="flex-1 space-y-2">
+                <div className="skeleton skeleton-line w-2/3" />
+                <div className="skeleton skeleton-line w-1/3" />
+              </div>
+            </div>
+            <div className="skeleton h-12" />
+            <div className="skeleton skeleton-line w-1/2" />
+          </div>
+        ))}
       {items && lista.length === 0 && (
         <div className="card p-8 text-center text-sm text-mute">
           {all.length === 0 ? (
             <>
               Aún no tienes apuestas.{" "}
-              <Link href="/ligas" className="font-semibold text-cyan-300">
+              <Link href="/ligas" className="font-semibold text-coral">
                 Analiza un partido
               </Link>
             </>
@@ -226,19 +280,28 @@ export default function Apuestas() {
                   <p className="truncate text-sm font-semibold">
                     {it.local} <span className="text-mute">vs</span> {it.visitante}
                   </p>
-                  <p className="text-[11px] text-mute">
-                    #{it.id} · {it.ligaNombre}
+                  <p className="flex items-center gap-1.5 text-[11px] text-mute">
+                    <span className="badge">#{it.id}</span>
+                    <span className="truncate">{it.ligaNombre}</span>
                   </p>
                 </div>
               </div>
               <div className="mt-3 flex items-center justify-between rounded-2xl border border-line bg-ink-900/60 px-3.5 py-2.5">
                 <div>
-                  <p className="text-[10px] uppercase tracking-widest text-mute">{it.mercadoCorto}</p>
+                  <p className="text-[10px] uppercase tracking-widest text-mute">
+                    {it.mercadoCorto}
+                  </p>
                   <p className="text-sm font-semibold">{it.seleccionLabel}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-base font-bold text-cyan-300">@{it.cuota?.toFixed(2)}</p>
-                  {it.prob != null && <p className="text-[10px] text-mute">{it.prob.toFixed(0)}% modelo</p>}
+                  <p className="text-base font-bold text-coral tnum">
+                    @{(it.cuota ?? 0).toFixed(2)}
+                  </p>
+                  {it.prob != null && (
+                    <p className="text-[10px] text-mute tnum">
+                      {it.prob.toFixed(0)}% modelo
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="mt-3">
