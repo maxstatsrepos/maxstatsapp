@@ -411,7 +411,7 @@ function BetSheet({
   }
 
   const cfg = mkey ? MERCADOS[mkey] : null;
-  const canBet = !!user && user.hasPassword !== false;
+  const canBet = !!user;
 
   return (
     <div
