@@ -1,23 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  /* --- Fondo base: Army Black --- */
   --color-ink-950: #171616;
   --color-ink-900: #1e1c1c;
   --color-ink-800: #272424;
   --color-ink-700: #322e2e;
   --color-line: #3a3434;
 
-  /* --- Texto --- */
   --color-fog: #f5f1ef;
   --color-mute: #a69b98;
 
-  /* --- Acento principal: Algerian Coral --- */
   --color-coral: #f95c4b;
   --color-coral-soft: #ff7a6b;
   --color-coral-dim: #7a2e28;
 
-  /* --- Estados --- */
   --color-amber: #f5b041;
   --color-danger: #ef4444;
   --color-ok: #4ade80;
