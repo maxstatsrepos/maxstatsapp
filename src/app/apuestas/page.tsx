@@ -148,22 +148,6 @@ export default function Apuestas() {
       </div>
     );
 
-  if (user.hasPassword === false)
-    return (
-      <div className="card animate-pop mt-6 flex flex-col items-center gap-4 p-8 text-center">
-        <Ticket size={34} strokeWidth={1.4} className="text-coral" aria-hidden />
-        <div>
-          <p className="text-lg font-bold">Crea tu contraseña</p>
-          <p className="mt-1.5 text-sm text-mute">
-            Para usar la app necesitas crear una contraseña. Es rápido y solo lo haces una vez.
-          </p>
-        </div>
-        <Link href="/entrar?tab=bot" className="btn btn-primary w-full">
-          Crear contraseña
-        </Link>
-      </div>
-    );
-
   const all = items ?? [];
   const a = all.filter((i) => i.estado === "acierto").length;
   const f = all.filter((i) => i.estado === "fallo").length;
