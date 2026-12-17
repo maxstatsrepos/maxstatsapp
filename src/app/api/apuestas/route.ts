@@ -126,11 +126,6 @@ export async function POST(req: Request) {
       .from(usuarios)
       .where(eq(usuarios.userId, uid))
       .limit(1);
-    if (!u[0] || !u[0].passwordHash) {
-      return Response.json(
-        { error: "Crea tu contraseña para poder registrar apuestas" },
-        { status: 403 },
-      );
     }
 
     const b = await req.json().catch(() => ({}));
