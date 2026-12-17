@@ -8,11 +8,6 @@ import {
   text,
 } from "drizzle-orm/pg-core";
 
-// ---------------------------------------------------------------------------
-// Estas tablas son IDÉNTICAS a las que creaba el bot de Telegram (Railway).
-// Si DATABASE_URL apunta a la misma base de datos, la app ve todo el historial.
-// ---------------------------------------------------------------------------
-
 export const cache = pgTable("cache", {
   key: text("key").primaryKey(),
   data: text("data"),
@@ -22,7 +17,9 @@ export const cache = pgTable("cache", {
 export const usuarios = pgTable("usuarios_aceptaron_terminos", {
   userId: bigint("user_id", { mode: "number" }).primaryKey(),
   username: text("username"),
+  passwordHash: text("password_hash"),
   aceptadoEn: text("aceptado_en"),
+  creadoEn: text("creado_en"),
 });
 
 export const predicciones = pgTable("predicciones", {
